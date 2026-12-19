@@ -7,6 +7,7 @@ import { auth } from "./auth.js";
 import { connectDb } from "./db.js";
 import { env } from "./env.js";
 import { errorHandler, notFound } from "./middleware.js";
+import { settleSession, stripe } from "./lib/payments.js";
 import { customerRouter } from "./routes/customer.js";
 import { publicRouter } from "./routes/public.js";
 
@@ -19,6 +20,21 @@ app.get("/", (_req, res) => { res.json({ service: "CaterPro API", ok: true }); }
 app.use(async (_req, _res, next) => { await connectDb(); next(); });
 
 app.all("/api/auth/{*path}", toNodeHandler(auth));
+
+// Both of these need the raw body, so they come before express.json().
+app.post("/api/payments/webhook", express.raw({ type: "application/json" }), async (req, res) => {
+  if (!env.stripeWebhookSecret) return void res.status(503).end();
+  let event;
+  try {
+    event = stripe().webhooks.constructEvent(req.body, req.headers["stripe-signature"] as string, env.stripeWebhookSecret);
+  } catch {
+    return void res.status(400).json({ message: "Invalid signature." });
+  }
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.expired") {
+    await settleSession(event.data.object.id);
+  }
+  res.json({ received: true });
+});
 
 app.use(express.json({ limit: "100kb" }));
 app.use("/api/customer", customerRouter);

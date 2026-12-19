@@ -14,4 +14,6 @@ export const env = {
   authSecret: required("BETTER_AUTH_SECRET"),
   googleId: process.env.GOOGLE_CLIENT_ID,
   googleSecret: process.env.GOOGLE_CLIENT_SECRET,
+  stripeKey: process.env.STRIPE_SECRET_KEY,
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
 };

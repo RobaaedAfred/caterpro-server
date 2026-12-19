@@ -4,6 +4,7 @@ import { currentUser, found, HttpError, objectId, parse, requireAuth, requireRol
 import { Booking, Issue, Package, Payment, Review } from "../models.js";
 import { calculateTotal, daysUntil, EVENT_TYPES, MAX_TOTAL_BDT, MIN_NOTICE_DAYS } from "../lib/rules.js";
 import { bookingStats, inactiveManagerIds, notify } from "../lib/shared.js";
+import { settleSession, startCheckout } from "../lib/payments.js";
 
 export const customerRouter = Router();
 customerRouter.use(requireAuth, requireRole("customer"));
@@ -107,6 +108,17 @@ customerRouter.post("/bookings/:id/issue", async (req, res) => {
   const booking = await mine(req.params.id, user.id);
   await Issue.create({ ...body, bookingId: booking._id, customerId: user.id, customerName: user.name });
   res.status(201).json({ message: "Issue reported." });
+});
+
+customerRouter.post("/bookings/:id/checkout", async (req, res) => {
+  const booking = await mine(req.params.id, currentUser(req).id);
+  res.json({ url: await startCheckout(booking) });
+});
+
+customerRouter.post("/payments/confirm", async (req, res) => {
+  const { sessionId } = parse(z.object({ sessionId: z.string().startsWith("cs_").max(200) }), req.body);
+  found(await Payment.exists({ stripeSessionId: sessionId, customerId: currentUser(req).id }), "Payment");
+  res.json(await settleSession(sessionId));
 });
 
 customerRouter.get("/payments", async (req, res) => {
