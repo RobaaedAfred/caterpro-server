@@ -7,6 +7,7 @@ import { auth } from "./auth.js";
 import { connectDb } from "./db.js";
 import { env } from "./env.js";
 import { errorHandler, notFound } from "./middleware.js";
+import { publicRouter } from "./routes/public.js";
 
 export const app = express();
 app.set("trust proxy", 1);
@@ -18,5 +19,7 @@ app.use(async (_req, _res, next) => { await connectDb(); next(); });
 
 app.all("/api/auth/{*path}", toNodeHandler(auth));
 
+app.use(express.json({ limit: "100kb" }));
+app.use("/api", publicRouter);
 app.use(notFound);
 app.use(errorHandler);
