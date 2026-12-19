@@ -16,4 +16,6 @@ export const env = {
   googleSecret: process.env.GOOGLE_CLIENT_SECRET,
   stripeKey: process.env.STRIPE_SECRET_KEY,
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+  geminiKey: process.env.GEMINI_API_KEY,
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.8-flash",
 };
