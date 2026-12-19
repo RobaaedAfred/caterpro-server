@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
+import { MongoClient } from "mongodb";
 import { env } from "./env.js";
+
+/** Better Auth needs a driver handle at import time; the driver connects lazily. */
+export const authClient = new MongoClient(env.mongoUri);
+export const authDb = authClient.db(env.mongoDb);
 
 let connecting: Promise<unknown> | null = null;
 

@@ -11,4 +11,7 @@ export const env = {
   clientUrl: required("CLIENT_URL").replace(/\/$/, ""),
   mongoUri: required("MONGODB_URI"),
   mongoDb: process.env.MONGODB_DB || "caterpro",
+  authSecret: required("BETTER_AUTH_SECRET"),
+  googleId: process.env.GOOGLE_CLIENT_ID,
+  googleSecret: process.env.GOOGLE_CLIENT_SECRET,
 };
