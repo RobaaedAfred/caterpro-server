@@ -25,7 +25,10 @@ const PHOTOS = {
 await connectDb();
 
 async function account(email: string, name: string, password: string, extra: Record<string, unknown>) {
-  if (!(await User.exists({ email }))) await auth.api.signUpEmail({ body: { email, name, password } });
+  const existing = await User.findOne({ email });
+  if (!existing) await auth.api.signUpEmail({ body: { email, name, password } });
+  // Re-running the seed resets the demo password, so a changed .env value takes effect.
+  else await auth.api.setPassword({ body: { userId: String(existing._id), newPassword: password } });
   return (await User.findOneAndUpdate({ email }, extra, { returnDocument: "after" }))!;
 }
 

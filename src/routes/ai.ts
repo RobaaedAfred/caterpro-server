@@ -46,7 +46,8 @@ aiRouter.post("/chat", async (req, res) => {
     text = response.text;
   } catch (error) {
     console.error("Gemini error", error);
-    throw new HttpError(502, "The assistant could not answer just now. Try again shortly.");
+    const detail = error instanceof Error ? error.message.slice(0, 300) : "";
+    throw new HttpError(502, `The assistant could not answer just now. ${detail}`);
   }
 
   const parsed = z.object({ reply: z.string(), packageIds: z.array(z.string()).default([]) }).safeParse(safeJson(text));

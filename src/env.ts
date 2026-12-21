@@ -19,3 +19,4 @@ export const env = {
   geminiKey: process.env.GEMINI_API_KEY,
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.8-flash",
 };
+console.log("Gemini key loaded:", Boolean(env.geminiKey), "model:", env.geminiModel);
